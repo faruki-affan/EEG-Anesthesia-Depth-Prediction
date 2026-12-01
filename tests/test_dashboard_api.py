@@ -86,3 +86,14 @@ def test_download_only_includes_files_and_features_for_selected_case(isolated_da
             assert bundle.read("case_00004/processed/eeg_features.csv") == b"case_id,rms\n4,1.0\n"
     finally:
         Path(response.path).unlink()
+
+@pytest.mark.parametrize("model", ["random_forest", "hist_gradient_boosting"])
+def test_traditional_ml_api_reproduces_phase3_predictions(model):
+    import pandas as pd
+
+    expected = pd.read_csv(api.resolve_path("outputs/predictions/phase3/test_case_00001.csv"))
+    expected = expected.sort_values("window_end_sec")
+    result = api.predict(1, model)
+    assert "Held-out case checkpoint" in result["source"]
+    np.testing.assert_allclose(result["time"], expected["window_end_sec"], atol=1e-9)
+    np.testing.assert_allclose(result["predicted"], expected[f"pred_{model}"], atol=1e-9)

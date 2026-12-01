@@ -18,6 +18,7 @@ from starlette.background import BackgroundTask
 from dashboard.components import available_cases
 from src.features import band_power, spectral_entropy, welch_psd
 from src.infer_cnn import cached_case_archive, case_paths, filter_wave, predict_case
+from src.infer_ml import predict_ml_case
 from src.ml_data import resolve_path
 from src.phase2 import Phase2Error, load_processed_windows
 from src.preprocess import true_runs
@@ -160,7 +161,7 @@ def signal(case: int, start: float = Query(allow_inf_nan=False), end: float = Qu
 
 
 @app.post("/api/cases/{case}/predict")
-def predict(case: int, model: Literal["temporal", "single_window"]):
+def predict(case: int, model: Literal["temporal", "single_window", "random_forest", "hist_gradient_boosting"]):
     paths_for(case)
     try:
         if model == "temporal":
@@ -170,7 +171,8 @@ def predict(case: int, model: Literal["temporal", "single_window"]):
             frame, source = predict_temporal_case(case, CONFIG, checkpoint)
             hop = checkpoint["hop_sec"]
         else:
-            frame, source = predict_case(case, CONFIG)
+            frame, source = (predict_case(case, CONFIG) if model == "single_window"
+                             else predict_ml_case(case, CONFIG, model))
             window = CONFIG["windows"]
             hop = window["length_sec"] * (1 - window["overlap_fraction"])
     except (OSError, ValueError, Phase2Error) as error:

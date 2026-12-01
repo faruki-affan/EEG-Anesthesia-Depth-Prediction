@@ -43,7 +43,7 @@ Estimation error and transition tracking answer different questions. The Tempora
 
 ## Explore the dashboard
 
-The React dashboard uses a shared playhead to explore the EEG waveform, recorded BIS, and model estimates. It displays band power and spectral entropy for the selected interval, distinguishes cases used during model development from official test cases, and exports available case data as a ZIP. Traditional regressors appear in the performance reports. The inference selector runs the two CNNs.
+The React dashboard uses a shared playhead to explore the EEG waveform, recorded BIS, and model estimates. It displays band power and spectral entropy for the selected interval, distinguishes cases used during model development from official test cases, and exports available case data as a ZIP. The inference selector runs the two CNNs, Random Forest, and Histogram Gradient Boosting. For original pilot cases, the traditional models use the matching Phase 3 held-out checkpoint. Other cases use the corresponding model trained on all original pilot cases.
 
 Use **Python 3.11** and **Node.js 22.12 or newer**. From the project root in PowerShell:
 

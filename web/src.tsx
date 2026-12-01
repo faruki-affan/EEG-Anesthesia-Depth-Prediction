@@ -4,7 +4,7 @@ import Plotly from 'plotly.js-dist-min';
 import './style.css';
 
 type Series = (number | null)[];
-type Model = 'temporal' | 'single_window';
+type Model = 'temporal' | 'single_window' | 'random_forest' | 'hist_gradient_boosting';
 type Recording = {
   start: number; stop: number; initial: number; sampling_rate_hz: number;
   missing_percent: number | null; has_raw: boolean; temporal_role: string | null;
@@ -376,14 +376,18 @@ function App() {
               setModel(event.target.value as Model);
             }}>
               {recording.temporal_available && <option value="temporal">Temporal CNN</option>}
-              <option value="single_window">Single-window CNN</option></select></label>
+              <option value="single_window">Single-window CNN</option>
+              <option value="random_forest">Random Forest</option>
+              <option value="hist_gradient_boosting">Histogram Gradient Boosting</option>
+            </select></label>
             <p className={'model-role' + (developmentCase ? ' caution' : '')}>{model === 'temporal'
-              ? recording.temporal_role : 'Phase 4 model'}</p>
+              ? recording.temporal_role : model === 'single_window' ? 'Phase 4 model' : 'Phase 3 feature-based model'}</p>
             {recording.temporal_error && <p className="footnote" role="status">{recording.temporal_error}</p>}
             <p className="model-note">{model === 'temporal'
               ? developmentCase ? 'This case contributed to model development. Use its predictions for exploration.'
                 : 'Uses recent EEG history and resets across gaps.'
-              : 'Estimates BIS independently for each usable EEG window.'}</p>
+              : model === 'single_window' ? 'Uses the filtered waveform from one EEG window.'
+                : 'Estimates BIS from 18 EEG features, including band power and spectral entropy.'}</p>
             <button className="primary wide" onClick={infer} disabled={busy}>{busy ? 'Estimating BIS…' : 'Run inference'}</button>
             <p className="footnote">{predictionTime == null ? predictions
               ? 'No estimate near this playhead position. Click a predicted BIS point to inspect its window.'
